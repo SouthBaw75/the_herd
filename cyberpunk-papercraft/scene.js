@@ -9,7 +9,7 @@ import { createHarness, MOODS } from './harness.js';
 // ---- 1. palette: derived from the brief (night, wet concrete, neon). Lead family: dusk teal / plum / slate cards on a
 // deep indigo page; two neon accents per piece (magenta, cyan), amber for warm windows, lime as a rare spark. ---------
 const C = {
-  page: '#2d2a55', plate: '#3a3769', road: '#2a2750', roadHi: '#403c72', kerb: '#5a5690', dash: '#c9c2ee', rain: '#8fb4f0',
+  page: '#3b3770', plate: '#46427a', road: '#2b2852', roadHi: '#4a4682', kerb: '#6a66a4', dash: '#c9c2ee', rain: '#8fb4f0',
   wallA: '#5f86a8', wallB: '#8a6fb0', wallC: '#4aa0ac', wallD: '#b46a86', wallE: '#7f87b8', wallF: '#6a8fc0',
   concrete: '#9ea0c4', rust: '#b4745c', steel: '#8890b4', dark: '#201a40', ink: '#150e30',
   mag: '#ff4fa8', cyan: '#34e6e0', amber: '#ffb84a', lime: '#a8f04c', violet: '#9a6cff', warm: '#ffd27a',
@@ -21,7 +21,7 @@ const NEON = [C.mag, C.cyan, C.amber, C.violet];
 // that bends through it; both bend more than twice in frame. ------------------------------------------------------------
 const bx = (z) => 9 + z * 0.78 + Math.sin(z * 0.13 + 1) * 2.4 + Math.sin(z * 0.21 + 0.4) * 2.8;
 const csz = (x) => -11 + x * 0.1 + Math.sin(x * 0.12 + 0.6) * 2.4 + Math.sin(x * 0.2) * 1.5;
-const BHALF = 3.3, CHALF = 2.5, SIDEW = 1.9;
+const BHALF = 3.9, CHALF = 2.9, SIDEW = 2.2;
 const bDist = (x, z) => { let d = 1e9; for (let s = -6; s <= 6; s += 0.3) d = Math.min(d, Math.hypot(x - bx(z + s), s)); return d; };
 const cDist = (x, z) => { let d = 1e9; for (let s = -6; s <= 6; s += 0.3) d = Math.min(d, Math.hypot(s, z - csz(x + s))); return d; };
 // the crossing (where the two streets meet): the plaza
@@ -30,10 +30,10 @@ const streetDist = (x, z) => Math.min(bDist(x, z) - BHALF - SIDEW, cDist(x, z) -
 
 const H = createHarness({
   ground: C.page, stock: '#e6ebf5', mood: 'neon',
-  view: { pitch: 46, dist: 60, target: [CX * 0.5, 2.5, CZ - 3] }, bounds: { x0: -70, x1: 70, z0: -66, z1: 38 }, play: false,
+  view: { pitch: 50, dist: 84, target: [CX * 0.45 - 3, 2.5, CZ - 8] }, bounds: { x0: -80, x1: 80, z0: -76, z1: 38 }, play: false,
   heroHeight: 3.6, lens: { maxBlur: 15 },
   moods: { ...MOODS, neon: {
-    key: '#b8b0ff', ki: 1.7, dir: [-0.7, 0.62, 0.45], fill: '#a06cd8', fi: 0.9, sky: '#5a46b8', skyG: '#241a46', si: 0.95, leak: '#2a1670', wrap: 0.35, glow: 1.7, lamp: 5.5,
+    key: '#b8b0ff', ki: 1.7, dir: [-0.7, 0.62, 0.45], fill: '#a06cd8', fi: 0.9, sky: '#5a46b8', skyG: '#241a46', si: 0.95, leak: '#2a1670', wrap: 0.35, glow: 0.95, lamp: 5.5,
     post: { exposure: 1.0, tint: [1.0, 0.97, 1.05], saturation: 1.18, haze: '#1d1252', hazeStart: 20, hazeEnd: 70, hazeAmount: 0.8, vignette: 0.15, vignetteColor: '#0b0624', shadowTint: '#1a1058', shadowLift: 0.05 } } },
 });
 const { flags } = H;
@@ -48,7 +48,7 @@ const between = (a, b) => a + rnd() * (b - a);
 const bandPts = () => { const out = []; for (let z = -66; z <= 38; z += 1) out.push([bx(z), z]); return out; };
 const crossPts = () => { const out = []; for (let x = -70; x <= 70; x += 1) out.push([x, csz(x)]); return out; };
 H.printGround(({ g, ppu, X, Z, rnd: rr, washes, torn, bandOf, line, drifts }) => {
-  washes([C.page, C.page, '#322e5e', '#27244c']);
+  washes([C.page, '#443f7c', '#4c478a', '#36326a', '#2e2a5c']);
   const BP = bandPts(), CP = crossPts();
   torn(bandOf(BP, BHALF + SIDEW), C.kerb, 'rgba(210,200,255,0.45)');                // sidewalks: pale paper strips
   torn(bandOf(CP, CHALF + SIDEW), C.kerb, 'rgba(210,200,255,0.45)');
@@ -94,11 +94,11 @@ const facade = (o) => (P) => {
   P.layer((g) => { g.fillStyle = P2.shade(o.base, 0.18); g.fillRect(box.x0 - 1, box.y1 - cap, W + 2, cap + 1); }, P2.shade(o.base, 0.18), { lip: 0.7 });
   // pilasters: a lighter strip at each corner
   P.layer((g) => { g.fillStyle = P2.shade(o.base, 0.1); g.fillRect(box.x0, box.y0 + foot, 0.45, Hh - foot - cap); g.fillRect(box.x1 - 0.45, box.y0 + foot, 0.45, Hh - foot - cap); }, P2.shade(o.base, 0.1), { lip: 0.6 });
-  const cols = Math.max(2, Math.floor((W - 1.2) / 1.55)), rows = Math.max(1, Math.floor((Hh - foot - cap - 0.5) / 2.1)), cw = (W - 1.2) / cols;
+  const cols = Math.max(2, Math.floor((W - 1.2) / 1.05)), rows = Math.max(1, Math.floor((Hh - foot - cap - 0.5) / 1.55)), cw = (W - 1.2) / cols;
   const wins = [];
   for (let k = 0; k < rows; k++) for (let c = 0; c < cols; c++) {
     const lit = r() < o.lit, tone = r();
-    wins.push({ x: box.x0 + 0.6 + c * cw + cw * 0.16, y: box.y0 + foot + 0.45 + k * 2.1, w: cw * 0.68, h: 1.3, lit, col: tone < 0.55 ? C.warm : tone < 0.8 ? C.cyan : C.mag });
+    wins.push({ x: box.x0 + 0.6 + c * cw + cw * 0.16, y: box.y0 + foot + 0.4 + k * 1.55, w: cw * 0.64, h: 0.95, lit, col: tone < 0.4 ? C.warm : tone < 0.7 ? C.cyan : tone < 0.9 ? C.mag : C.amber });
   }
   P.draw((g) => { for (const w of wins) { g.fillStyle = C.dark; g.fillRect(w.x - 0.1, w.y - 0.1, w.w + 0.2, w.h + 0.2); g.fillStyle = w.lit ? w.col : P2.shade(o.base, -0.5); g.fillRect(w.x, w.y, w.w, w.h); if (w.lit) { g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(w.x + w.w * 0.1, w.y + w.h * 0.55, w.w * 0.8, w.h * 0.18); } } });
   glow(P, (gc) => { for (const w of wins) if (w.lit) gc.fillRect(w.x, w.y, w.w, w.h); });
@@ -209,12 +209,12 @@ function pylon(x, z) {
   const ad = (seed, a, b) => (P) => {
     const r = P2.rng(seed), { box } = P; P.fill(C.dark); P.felt(0.4);
     const bars = []; for (let i = 0; i < 6; i++) bars.push([box.x0 + 0.2 + r() * (box.w - 1.2), box.y0 + 1 + i * (box.h - 2) / 6, 0.8 + r() * (box.w - 1.2) * 0.6, 0.18]);
-    P.draw((g) => { g.fillStyle = a; g.fillRect(box.x0 + 0.15, box.y0 + 0.2, box.w - 0.3, 0.14); g.fillRect(box.x0 + 0.15, box.y1 - 0.34, box.w - 0.3, 0.14); g.fillStyle = b; for (const [bx0, by0, bw, bh] of bars) g.fillRect(bx0, by0, Math.min(bw, box.x1 - bx0 - 0.15), bh); g.fillStyle = a; g.beginPath(); g.arc((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, 0.8, 0, 7); g.fill(); });
-    P.glow((gc) => { gc.fillRect(box.x0 + 0.15, box.y0 + 0.2, box.w - 0.3, 0.14); gc.fillRect(box.x0 + 0.15, box.y1 - 0.34, box.w - 0.3, 0.14); for (const [bx0, by0, bw, bh] of bars) gc.fillRect(bx0, by0, Math.min(bw, box.x1 - bx0 - 0.15), bh); gc.beginPath(); gc.arc((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, 0.8, 0, 7); gc.fill(); });
+    P.draw((g) => { g.fillStyle = a; g.fillRect(box.x0 + 0.15, box.y0 + 0.2, box.w - 0.3, 0.14); g.fillRect(box.x0 + 0.15, box.y1 - 0.34, box.w - 0.3, 0.14); g.fillStyle = b; for (const [bx0, by0, bw, bh] of bars) g.fillRect(bx0, by0, Math.min(bw, box.x1 - bx0 - 0.15), bh); g.strokeStyle = a; g.lineWidth = 0.22; g.beginPath(); g.arc((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, 0.8, 0, 7); g.stroke(); });
+    P.glow((gc) => { gc.fillRect(box.x0 + 0.15, box.y0 + 0.2, box.w - 0.3, 0.14); gc.fillRect(box.x0 + 0.15, box.y1 - 0.34, box.w - 0.3, 0.14); for (const [bx0, by0, bw, bh] of bars) gc.fillRect(bx0, by0, Math.min(bw, box.x1 - bx0 - 0.15), bh); gc.lineWidth = 0.22; gc.beginPath(); gc.arc((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, 0.8, 0, 7); gc.stroke(); });
   };
-  const pr = prismFold(P2.shape.ngon(8, 1.5), { paper: H.paper, seed: 301, h: 9, roof: 'pyramid', roofH: 2.2, center: true, print: H.cardOpts(x, z),
+  const pr = prismFold(P2.shape.ngon(8, 1.9), { paper: H.paper, seed: 301, h: 11, roof: 'pyramid', roofH: 2.2, center: true, print: H.cardOpts(x, z),
     paints: { wall: [ad(1, C.mag, C.cyan), ad(2, C.cyan, C.mag), ad(3, C.amber, C.violet), ad(4, C.violet, C.cyan)], roof: (P) => { P.fill(C.mag); P.felt(0.4); P.innerShade(C.ink, { alpha: 0.3, blurPx: 5 }); P.glow((gc) => gc.fillRect(P.box.x0, P.box.y0, P.box.w, P.box.h)); } } });
-  const hd = popup(null, null, { node: pr, x, z, yaw: 0.2, height: 11, solid: 1.5 }); H.glowing(hd.group); H.lamp(x, 7, z + 2, 1.6, 22);
+  const hd = popup(null, null, { node: pr, x, z, yaw: 0.2, height: 13, solid: 1.5 }); H.glowing(hd.group); H.lamp(x, 7, z + 2, 1.6, 22);
   return hd;
 }
 // the mega tower: a 10-sided drum with neon rings, a landmark at the back of the quarter
@@ -234,7 +234,7 @@ function megaTower(x, z) {
 }
 
 // ---- 5. the world ------------------------------------------------------------------------------------------------------
-const free = (x, z, m = 0) => streetDist(x, z) > m && Math.hypot(x - CX, (z - CZ) * 1.5) > 11 + m;
+const free = (x, z, m = 0) => streetDist(x, z) > m && Math.hypot(x - CX, (z - CZ) * 1.5) > 10 + m * 0.3 && !(z > CZ + 3 && z < CZ + 24 && Math.abs(x - CX) < 15 && m > 1);   // keep the view onto the plaza open
 const placed = [];
 function buildWorld() {
   // landmarks
@@ -254,7 +254,7 @@ function buildWorld() {
       (P) => { P.gradient('#dcd6f2', '#8a82b8', 0.5); P.felt(0.5); P.draw((g) => { g.fillStyle = col; g.fillRect(-4, 0.55, 8, 0.2); g.fillStyle = C.dark; for (let i = 0; i < 6; i++) g.fillRect(-3.5 + i * 1.2, 0.95, 0.9, 0.6); g.fillStyle = C.warm; for (let i = 0; i < 6; i++) g.fillRect(-3.45 + i * 1.2, 1.0, 0.8, 0.5); }); P.innerShade(C.ink, { alpha: 0.3, blurPx: 5 }); },
       (gc) => { gc.fillRect(-4, 0.55, 8, 0.2); for (let i = 0; i < 6; i++) gc.fillRect(-3.45 + i * 1.2, 1.0, 0.8, 0.5); }), { parent: deck, x: dx, z: -1.2, order: o + (dx > 0 ? 0.2 : 0) });
     H.glowing(sky); H.lamp(jx, 7, jz + 3, 1.0, 20);
-    placed.push([jx, jz, 14]);
+    placed.push([jx, jz, 5]);
   }
   // street furniture along the boulevard: lamps in alternating neon, vending, parked cars, people with umbrellas
   rnd = P2.rng(512);
@@ -289,16 +289,26 @@ function buildWorld() {
   // the city blocks: towers grow taller toward the back; their faces turn a little so two sides show
   const cellSeed = (gx, gz, salt) => (Math.imul(Math.round(gx * 10), 73856093) ^ Math.imul(Math.round(gz * 10), 19349663) ^ Math.imul(salt, 83492791)) >>> 0;
   let n = 0;
-  for (let gz = -56; gz <= 24; gz += 8.4) for (let gx = -62; gx <= 62; gx += 8.4) {
+  for (let gz = -68; gz <= 26; gz += 6.4) for (let gx = -76; gx <= 76; gx += 6.4) {
     rnd = P2.rng(cellSeed(gx, gz, 5));
-    const x = gx + (rnd() - 0.5) * 3 + (Math.round(gz / 8.4) % 2) * 3, z = gz + (rnd() - 0.5) * 3;
-    if (!free(x, z, 3.0) || placed.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + 5)) continue;
+    const x = gx + (rnd() - 0.5) * 2 + (Math.round(gz / 6.4) % 2) * 3, z = gz + (rnd() - 0.5) * 2;
+    if (!free(x, z, 1.4) || placed.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + 3.6)) continue;
     if (Math.hypot(x - (CX - 20), z - (CZ - 34)) < 12) continue;
-    const depth = (24 - z) / 80, hmax = 6.5 + depth * 24, h = Math.max(6, hmax * (0.45 + rnd() * 0.65));
+    const depth = Math.max(0, (14 - z)) / 70, hmax = 6 + depth * 26, h = Math.min(z > CZ + 2 ? 8 : 99, Math.max(5.5, hmax * (0.5 + rnd() * 0.6)));
     if (!H.inFrame(x, z, 0.1, Math.min(h, 12))) continue;
-    placed.push([x, z, 3.6]);
-    const tall = h > 14;
-    tower(x, z, { w: between(4.6, 7.2), d: between(4.2, 6.2), h, tiers: tall && rnd() < 0.7 ? 2 : (h > 22 && rnd() < 0.5 ? 3 : 1), yaw: between(-0.45, 0.45), seed: 40 + (n++) * 11, base: WALLS[Math.floor(rnd() * WALLS.length)], neon: NEON[Math.floor(rnd() * NEON.length)], lit: between(0.35, 0.7) });
+    placed.push([x, z, 3.4]);
+    if (z > CZ + 10 && rnd() < 0.5) continue;
+    const front = z > CZ + 2, tall = h > 13 && !front;
+    tower(x, z, { w: between(4.6, 7.2), d: between(4.2, 6.2), h, tiers: tall && rnd() < 0.7 ? 2 : (h > 22 && rnd() < 0.5 ? 3 : 1), yaw: between(-0.32, 0.32), seed: 40 + (n++) * 11, base: WALLS[Math.floor(rnd() * WALLS.length)], neon: NEON[Math.floor(rnd() * NEON.length)], lit: between(0.3, 0.55) });
+  }
+  // second pass: low-rise shops and workshops fill the gaps between the towers
+  for (let gz = -64; gz <= 24; gz += 4.2) for (let gx = -74; gx <= 74; gx += 4.2) {
+    rnd = P2.rng(cellSeed(gx, gz, 6));
+    const x = gx + (rnd() - 0.5) * 1.6, z = gz + (rnd() - 0.5) * 1.6;
+    if (!free(x, z, 1.2) || placed.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + 2.4)) continue;
+    if (Math.hypot(x - (CX - 20), z - (CZ - 34)) < 10 || !H.inFrame(x, z, 0.1, 5)) continue;
+    placed.push([x, z, 2.4]);
+    tower(x, z, { w: between(3.2, 4.4), d: between(3, 4), h: between(3.6, 6.2), yaw: between(-0.35, 0.35), seed: 300 + (n++) * 7, base: WALLS[Math.floor(rnd() * WALLS.length)], neon: NEON[Math.floor(rnd() * 4)], lit: between(0.35, 0.6), tiers: 1 });
   }
   // blocks in front (low shops) and signs at the kerb
   rnd = P2.rng(808);
